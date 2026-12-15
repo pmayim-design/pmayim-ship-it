@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI SHORT FILM STUDIO</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263650;--muted:#a8b6cb;--accent:#4f8cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef4ff;font:15px system-ui,sans-serif}
+header{padding:24px max(18px,calc((100% - 1040px)/2));background:linear-gradient(120deg,#18375e,#263d70);border-bottom:1px solid #45618b}
+header h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{margin:7px 0 0;color:#d2e2ff}
+main{max-width:1040px;margin:auto;padding:20px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+input,textarea,select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0d1728;color:white;font:inherit}
+textarea{min-height:110px;resize:vertical}.field{margin-bottom:12px}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:13px}.status{padding:10px;border-radius:9px;background:#0d1728;border:1px solid var(--line);white-space:pre-wrap}
+.preview{width:100%;max-height:460px;object-fit:contain;border-radius:10px;background:#080d16;margin-top:12px}
+.pill{font-size:12px;padding:5px 9px;border:1px solid var(--line);border-radius:30px;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 20px 28px}
+</style>
+</head>
+<body>
+<header><h1>🎬 AI SHORT FILM STUDIO</h1><p>Cloud Edition · Multi-provider Image & Video Production</p></header>
+<main>
+<section class="card">
+ <div class="row" style="justify-content:space-between"><h2>สถานะผู้ให้บริการ</h2><span class="pill" id="health">กำลังตรวจสอบ...</span></div>
+ <div id="providers" class="grid muted">กำลังโหลดสถานะ API...</div><div class="row" style="margin-top:12px"><button id="testMeta" type="button">ทดสอบ Meta Model API</button><span class="muted">ตรวจสอบ API Key และรายชื่อโมเดล</span></div><div id="metaTest" class="status" style="margin-top:10px">ยังไม่ได้ทดสอบ Meta API</div>
+ <p class="muted">API Key ต้องตั้งค่าใน Secret Environment ของ Cloud Server เท่านั้น ห้ามใส่ในหน้าเว็บ</p>
+</section>
+<section class="card">
+ <h2>1. สร้างภาพฉาก (Image Generator)</h2>
+ <div class="field"><label>Image Prompt</label><textarea id="imagePrompt" placeholder="A cinematic establishing shot of an ancient Thai kingdom at sunrise..."></textarea></div>
+ <div class="grid">
+  <div class="field"><label>ขนาดภาพ</label><select id="size"><option value="1024x1536">แนวตั้ง 9:16 (ภาพพอร์ตเทรต)</option><option value="1536x1024">แนวนอน 16:9</option><option value="1024x1024">สี่เหลี่ยม 1:1</option></select></div>
+  <div class="field"><label>คุณภาพ</label><select id="quality"><option>high</option><option>medium</option><option>low</option></select></div>
+ </div>
+ <div class="row"><button id="makeImage">✨ สร้างภาพด้วย OpenAI</button><button id="makeMetaImage" type="button">🪄 สร้างภาพด้วย Meta Muse</button></div>
+ <div id="imageStatus" class="status" style="margin-top:12px">ยังไม่มีภาพที่สร้าง</div>
+ <img id="imagePreview" class="preview" hidden alt="ภาพที่สร้าง">
+</section>
+<section class="card">
+ <h2>2. เปลี่ยนภาพเป็นวิดีโอ (Image-to-Video)</h2>
+ <div class="field"><label>ภาพต้นฉบับ</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+ <div class="field"><label>Video Prompt / การเคลื่อนไหว</label><textarea id="videoPrompt" placeholder="The camera slowly pushes forward. The character turns toward the camera, wind moves the fabric naturally..."></textarea></div>
+ <div class="grid">
+  <div class="field"><label>ผู้ให้บริการวิดีโอ</label><select id="videoProvider"><option value="runway">Runway (image-to-video)</option><option value="google">Google Gemini Omni (image-to-video; EAP)</option></select></div>
+  <div class="field"><label>อัตราส่วน</label><select id="ratio"><option value="9:16">แนวตั้ง 9:16</option><option value="16:9">แนวนอน 16:9</option><option value="1:1">1:1</option></select></div>
+  <div class="field"><label>ระยะเวลาคลิป (Runway)</label><select id="duration"><option value="5">5 วินาที</option><option value="10">10 วินาที</option></select></div>
+ </div>
+ <button id="makeVideo">🎥 สร้างวิดีโอจากภาพ</button>
+ <div id="videoStatus" class="status" style="margin-top:12px">เลือกภาพและกรอก Prompt เพื่อเริ่มผลิต</div>
+ <video id="videoPreview" class="preview" controls hidden></video>
+</section>
+<section class="card">
+ <h2>3. แนวทางผลิตละครแบบต่อเนื่อง</h2>
+ <ol class="muted" style="line-height:1.9">
+  <li>สร้าง Character Reference และอนุมัติหน้าตาตัวละคร</li>
+  <li>สร้างภาพ Keyframe ของแต่ละฉาก</li>
+  <li>นำภาพที่อนุมัติไปสร้างวิดีโอ</li>
+  <li>ดาวน์โหลดคลิปและจัดเรียงในโปรแกรมตัดต่อ</li>
+ </ol>
+ <p class="muted">รุ่นเริ่มต้นนี้มีหน้าเว็บและ API สำหรับสร้างภาพ/วิดีโอแล้ว ยังไม่มีระบบสมาชิก ฐานข้อมูลโปรเจกต์ถาวร หรือ Cloud Object Storage; ต้องเพิ่มก่อนเปิดให้ผู้ใช้ทั่วไปใช้งานจริง</p>
+</section>
+</main>
+<footer>AI SHORT FILM STUDIO · Cloud Starter 1.0 · Keep provider keys server-side</footer>
+<script>
+const $=id=>document.getElementById(id);
+let lastImageUrl=null;
+async function json(url,opts={}){const r=await fetch(url,opts);const d=await r.json();if(!r.ok)throw new Error(d.error||`HTTP ${r.status}`);return d}
+async function loadStatus(){try{const d=await json('/api/config/status');$('health').textContent='API Status';$('providers').innerHTML=[...d.image,...d.video].map(p=>`<div class="status"><b>${p.label}</b><br>${p.ready?'🟢 ตั้งค่าแล้ว':'⚪ ยังไม่ได้ตั้งค่า'}</div>`).join('')}catch(e){$('health').textContent='Server Error';$('providers').textContent=e.message}}
+$('testMeta').onclick=async()=>{const b=$('testMeta');b.disabled=true;$('metaTest').textContent='กำลังทดสอบการเชื่อมต่อ Meta Model API...';try{const d=await json('/api/meta/models');$('metaTest').textContent='เชื่อมต่อ Meta API สำเร็จ ✓\\nโมเดลที่เปิดให้ทีมใช้งานได้:\\n'+d.models.map(m=>m.id).join('\\n')}catch(e){$('metaTest').textContent='ทดสอบไม่ผ่าน: '+e.message}finally{b.disabled=false}};
+$('makeMetaImage').onclick=async()=>{const b=$('makeMetaImage');b.disabled=true;$('imageStatus').textContent='กำลังส่งคำขอไปยัง Meta Muse Image...';try{const d=await json('/api/meta/image/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:$('imagePrompt').value})});lastImageUrl=d.url;$('imagePreview').src=d.url;$('imagePreview').hidden=false;$('imageStatus').textContent='สร้างภาพด้วย Meta Muse Image สำเร็จ · '+d.url}catch(e){$('imageStatus').textContent='Meta Image Error: '+e.message}finally{b.disabled=false}};
+$('makeImage').onclick=async()=>{const b=$('makeImage');b.disabled=true;$('imageStatus').textContent='กำลังส่งคำขอสร้างภาพ...';try{const d=await json('/api/image/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:$('imagePrompt').value,size:$('size').value,quality:$('quality').value})});lastImageUrl=d.url;$('imagePreview').src=d.url;$('imagePreview').hidden=false;$('imageStatus').textContent='สร้างภาพสำเร็จ · '+d.url}catch(e){$('imageStatus').textContent='เกิดข้อผิดพลาด: '+e.message}finally{b.disabled=false}};
+$('makeVideo').onclick=async()=>{const b=$('makeVideo'),file=$('imageFile').files[0];if(!file){$('videoStatus').textContent='กรุณาเลือกภาพต้นฉบับ';return}b.disabled=true;$('videoStatus').textContent='กำลังอัปโหลดภาพและเริ่มงานวิดีโอ...';try{const imageData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});const d=await json('/api/video/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:$('videoProvider').value,prompt:$('videoPrompt').value,imageData,imageMime:file.type,aspectRatio:$('ratio').value,duration:$('duration').value})});$('videoStatus').textContent='ส่งงานแล้ว: '+d.jobId+'\nกำลังตรวจสอบสถานะ...';let done=false;while(!done){await new Promise(r=>setTimeout(r,8000));const job=await json('/api/jobs/'+d.jobId);if(job.status==='completed'){$('videoPreview').src=job.url;$('videoPreview').hidden=false;$('videoStatus').textContent='สร้างวิดีโอสำเร็จ · '+job.url;done=true}else if(job.status==='failed'){throw new Error(job.error)}else{$('videoStatus').textContent='สถานะ: '+job.status+' · กำลังสร้างวิดีโอ'}}}catch(e){$('videoStatus').textContent='เกิดข้อผิดพลาด: '+e.message}finally{b.disabled=false}};
+loadStatus();
+
+</script>
+</body></html>
